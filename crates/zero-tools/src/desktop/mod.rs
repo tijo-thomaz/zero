@@ -191,6 +191,24 @@ pub fn find_window_by_query(query: &str) -> Option<WindowInfo> {
     if q.is_empty() {
         return None;
     }
+    let windows = list_open_windows();
+    if matches!(
+        q.as_str(),
+        "window"
+            | "the window"
+            | "this window"
+            | "active window"
+            | "current window"
+            | "this app"
+            | "the app"
+            | "active app"
+    ) {
+        return windows
+            .iter()
+            .find(|w| w.is_foreground)
+            .or_else(|| windows.first())
+            .cloned();
+    }
     let aliases: Vec<&str> = match q.as_str() {
         "word" | "ms word" | "microsoft word" => vec!["word", ".docx", "document"],
         "vs code" | "vscode" | "code" => vec!["visual studio code", "vscode"],
@@ -204,7 +222,6 @@ pub fn find_window_by_query(query: &str) -> Option<WindowInfo> {
         _ => vec![q.as_str()],
     };
 
-    let windows = list_open_windows();
     for alias in &aliases {
         if let Some(w) = windows
             .iter()

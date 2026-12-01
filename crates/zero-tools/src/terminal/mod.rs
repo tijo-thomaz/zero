@@ -126,6 +126,8 @@ pub fn classify_command(raw_cmd: &str) -> CommandSafety {
         "whoami",
         "hostname",
         "ipconfig",
+        "ping",
+        "test-connection",
         "netstat",
         "systeminfo",
         "nvidia-smi",
@@ -225,6 +227,18 @@ pub fn quick_terminal_command(prompt: &str) -> Option<(&'static str, String)> {
         return Some((
             "Check listening TCP ports",
             "Get-NetTCPConnection -State Listen | Select-Object -First 10 LocalAddress, LocalPort, OwningProcess | Sort-Object LocalPort | Format-Table -AutoSize".into(),
+        ));
+    }
+    if lower.contains("internet")
+        || lower.contains("ping ")
+        || lower == "ping"
+        || lower.contains("am i online")
+        || lower.contains("online status")
+        || lower.contains("connectivity")
+    {
+        return Some((
+            "Internet connectivity ping",
+            "ping -n 2 -w 1000 8.8.8.8".into(),
         ));
     }
     if lower.contains("ip address") || lower.contains("network info") {

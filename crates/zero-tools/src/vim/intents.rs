@@ -237,17 +237,8 @@ pub fn parse_vim_intent(raw: &str) -> Option<VimIntent> {
             if let Some((_, ext)) = c.rsplit_once('.') {
                 matches!(
                     ext.to_lowercase().as_str(),
-                    "html"
-                        | "htm"
-                        | "css"
-                        | "js"
-                        | "ts"
-                        | "py"
-                        | "rs"
-                        | "go"
-                        | "json"
-                        | "sql"
-                        | "ps1"
+                    "html" | "htm" | "css" | "js" | "jsx" | "ts" | "tsx" | "py" | "rs" | "go"
+                        | "json" | "sql" | "ps1"
                 )
             } else {
                 false
@@ -258,6 +249,8 @@ pub fn parse_vim_intent(raw: &str) -> Option<VimIntent> {
             || lower.contains("webpage")
             || lower.contains("landing page")
             || lower.contains("html")
+            || lower.contains("react")
+            || lower.contains("component")
             || lower.contains("project")
             || lower.contains("app")
             || lower.contains("script");
@@ -284,6 +277,8 @@ pub fn parse_vim_intent(raw: &str) -> Option<VimIntent> {
                     || lower.contains("webpage")
                 {
                     "index.html".to_string()
+                } else if ext == "tsx" || ext == "jsx" {
+                    format!("Component.{ext}")
                 } else {
                     format!("main.{ext}")
                 }

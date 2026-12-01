@@ -254,7 +254,16 @@ fn eval_desktop_smart_split_and_word() -> EvalCaseResult {
             ) {
                 c += 1;
             }
-            (c == 11, format!("{c}/11 Smart Split desktop checks"))
+            if matches!(
+                try_dispatch("close the window", &ctx).await,
+                Ok(DispatchOutcome::NeedsConfirmation(_))
+            ) && matches!(
+                try_dispatch("close this window", &ctx).await,
+                Ok(DispatchOutcome::NeedsConfirmation(_))
+            ) {
+                c += 1;
+            }
+            (c == 12, format!("{c}/12 Smart Split desktop checks"))
         })
     })
     .join()
@@ -265,7 +274,7 @@ fn eval_desktop_smart_split_and_word() -> EvalCaseResult {
         name: "smart_split_pc_and_word".into(),
         passed: ok,
         metric,
-        threshold: "11/11 (natural desktop queries/rearrange/type auto, close tab/Brave confirm)"
+        threshold: "12/12 (natural desktop queries/rearrange/type auto, close tab/window confirm)"
             .into(),
         detail: "Verified Win32 window rearrange, Word typing/drafting, and Tier-2 close-tab guard."
             .into(),

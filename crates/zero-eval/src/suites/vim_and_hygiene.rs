@@ -167,6 +167,14 @@ fn eval_zero_space_project_builder() -> EvalCaseResult {
                     c += 1;
                 }
             }
+            if let Ok(DispatchOutcome::CodeDraft { target_path, .. }) =
+                try_dispatch("build a react counter component", &ctx).await
+            {
+                let s = target_path.to_string_lossy().replace('\\', "/");
+                if s.ends_with("/Component.tsx") {
+                    c += 1;
+                }
+            }
             if matches!(
                 try_dispatch("create zero space", &ctx).await,
                 Ok(DispatchOutcome::Executed { ref tool_name, .. }) if tool_name == "zero_space"
@@ -182,8 +190,8 @@ fn eval_zero_space_project_builder() -> EvalCaseResult {
                 }
             }
             (
-                c == 4,
-                format!("{c}/4 (polite html, portfolio site, zero-space dir, vim+browser)"),
+                c == 5,
+                format!("{c}/5 (polite html, portfolio site, react tsx, zero-space dir, vim+browser)"),
             )
         });
         let _ = std::fs::remove_dir_all(&tmp);
@@ -197,7 +205,7 @@ fn eval_zero_space_project_builder() -> EvalCaseResult {
         name: "zero_space_project_and_browser".into(),
         passed: ok,
         metric,
-        threshold: "4/4 polite prompt -> zero-space project -> Terminal Vim + Browser".into(),
+        threshold: "5/5 polite prompt -> zero-space project (HTML/React) -> Editor + Browser".into(),
         detail:
             "Verified conversational project creation into zero-space with auto Terminal Vim & browser launch."
                 .into(),

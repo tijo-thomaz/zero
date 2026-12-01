@@ -42,6 +42,27 @@ pub(crate) fn try_dispatch_desktop(
         })));
     }
 
+    if matches!(
+        lower,
+        "close window"
+            | "close the window"
+            | "close this window"
+            | "close active window"
+            | "close current window"
+            | "close this app"
+            | "close the app"
+    ) {
+        return Ok(Some(DispatchOutcome::NeedsConfirmation(PendingAction {
+            tool_name: "close_window".into(),
+            tier: ToolTier::Tier2Confirm,
+            summary: "Close the active window".into(),
+            kind: PendingActionKind::CloseWindow {
+                target: "active window".into(),
+                allow_os: ctx.allow_os_launch,
+            },
+        })));
+    }
+
     for prefix in ["close window ", "close app ", "close "] {
         if let Some(target) = strip_prefix_ci(trimmed, prefix) {
             let t_lower = target.to_lowercase();
