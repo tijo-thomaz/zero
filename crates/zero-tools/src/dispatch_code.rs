@@ -86,11 +86,21 @@ pub(crate) fn try_dispatch_code_and_system(
                 let full_path =
                     resolve_zero_space_project(ctx.search_root, &project_slug, &filename);
                 let existing_content = std::fs::read_to_string(&full_path).ok();
+                // Context-aware continuation: if VS Code is already open on desktop (and user didn't ask for Vim),
+                // write and open directly in VS Code seamlessly!
+                let effective_editor = if editor == CodeEditor::VsCode
+                    || (ctx.allow_os_launch
+                        && crate::desktop::find_window_by_query("vs code").is_some())
+                {
+                    CodeEditor::VsCode
+                } else {
+                    editor
+                };
                 DispatchOutcome::CodeDraft {
                     target_path: full_path,
                     spec,
                     existing_content,
-                    editor,
+                    editor: effective_editor,
                 }
             }
             VimIntent::ReadClipboard { instruction } => {
