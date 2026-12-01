@@ -1,0 +1,64 @@
+# ZERO — Personal AI Co-Founder, VS Code Principal Engineer & OS Operator
+# Copy to `zero.toml` (automatically done by Install-Zero.bat / Install-Zero.ps1).
+
+[identity]
+name = "Zero"
+wake_word = "Hey Zero"
+default_mode = "operator" # operator | architect | coach
+
+[local]
+# Managed Vulkan llama-server with Dynamic VRAM Hot-Swap (GTX 1650 4 GB friendly)
+server_binary = "bin/llama-server.exe"
+model_path = "models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+coder_model_path = "models/qwen2.5-coder-3b-instruct-q4_k_m.gguf"
+host = "127.0.0.1"
+port = 11435
+gpu_layers = 99           # 100% GPU offload
+ctx_size = 4096           # With q8_0 KV cache (~1.07 GB Fast / ~2.01 GB Coder)
+flash_attn = true
+kv_cache_type = "q8_0"
+temperature = 0.6
+max_tokens = 512
+
+[cloud]
+# Optional cloud adapters (disabled by default — Zero runs 100% locally at $0!)
+auth_mode = "byok"        # byok | proxy
+proxy_url = ""
+proxy_token = ""
+
+gemini_api_key = ""
+gemini_model = "gemini-2.5-flash"
+
+claude_api_key = ""
+claude_model = "claude-sonnet-4-20250514"
+claude_code_enabled = false
+claude_code_binary = "claude"
+claude_code_model = "sonnet"
+claude_code_effort = "low"
+# Topics used when you run `zero sync-updates` or say "Hey Zero, upgrade your memory"
+memory_sync_topics = "AI models, coding agents, local LLMs, and solo-founder SaaS trends"
+
+timeout_secs = 25
+
+[router]
+# "local_only" ($0 cloud tokens) | "smart" | "claude_code" | "cloud_first"
+policy = "local_only"
+prefer_claude_for_architecture = true
+prefer_gemini_for_trends = true
+
+[voice]
+# Leave blank ("") to use default Windows mic & speakers, or enter a substring (e.g. "PTron Wolf")
+input_device = ""
+output_device = ""
+whisper_binary = "bin/whisper/whisper-server.exe"
+whisper_model = "models/ggml-base.en-q5_1.bin"
+whisper_port = 11436
+piper_binary = "bin/piper/piper.exe"
+piper_model = "models/en_US-ryan-medium.onnx"
+# Vocal DSP profile: "prime" | "tactical" | "clean"
+voice_fx = "prime"
+chimes_enabled = true
+barge_in_enabled = false
+follow_up_secs = 0
+vad_silence_ms = 550
+vad_sensitivity = 1.4

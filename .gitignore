@@ -1,0 +1,9 @@
+/target
+/models/
+/bin/
+/data/
+/scratch/
+*.zero.bak
+.env
+zero.toml
+zero.local.toml

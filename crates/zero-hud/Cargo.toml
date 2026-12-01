@@ -1,0 +1,14 @@
+[package]
+name = "zero-hud"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bytemuck.workspace = true
+muda.workspace = true
+pollster.workspace = true
+tray-icon.workspace = true
+wgpu.workspace = true
+windows-sys.workspace = true
+winit.workspace = true

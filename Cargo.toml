@@ -1,0 +1,61 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/zero-core",
+    "crates/zero-llm-local",
+    "crates/zero-llm-cloud",
+    "crates/zero-voice",
+    "crates/zero-memory",
+    "crates/zero-tools",
+    "crates/zero-hud",
+    "crates/zero-eval",
+    "crates/zero-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+bytemuck = { version = "1", features = ["derive"] }
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+cpal = "0.15"
+futures-util = "0.3"
+muda = "0.19"
+pollster = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "multipart", "rustls-tls"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+toml = "0.8"
+tracing = "0.1"
+tray-icon = "0.24"
+walkdir = "2"
+wgpu = { version = "24", default-features = false, features = ["wgsl", "wgc"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+winit = "0.30"
+
+zero-core = { path = "crates/zero-core" }
+zero-llm-local = { path = "crates/zero-llm-local" }
+zero-llm-cloud = { path = "crates/zero-llm-cloud" }
+zero-voice = { path = "crates/zero-voice" }
+zero-memory = { path = "crates/zero-memory" }
+zero-tools = { path = "crates/zero-tools" }
+zero-hud = { path = "crates/zero-hud" }
+zero-eval = { path = "crates/zero-eval" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

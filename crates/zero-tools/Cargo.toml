@@ -1,0 +1,13 @@
+[package]
+name = "zero-tools"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+walkdir.workspace = true
+windows-sys.workspace = true
+zero-core.workspace = true
+zero-memory.workspace = true
