@@ -3,16 +3,19 @@
     Zero AI — One-Click Windows 11 Installer & Environment Setup
 .DESCRIPTION
     Checks GPU/VRAM & prerequisites, creates portable zero.toml from template,
-    builds release zero.exe (if needed), downloads Vulkan LLM + CPU Voice +
-    optional Qwen2.5-Coder-3B weights, runs the 28-check EDD health suite,
-    and optionally creates a Windows Desktop shortcut.
+    builds release zero.exe (if needed), automatically downloads BOTH local Qwen
+    models (Qwen2.5-1.5B Fast Brain + Qwen2.5-Coder-3B Coder Brain), the Vulkan
+    GPU runtime, and the 0-VRAM CPU Voice stack, runs the 33-check EDD health
+    suite, and optionally creates a Windows Desktop shortcut.
 .EXAMPLE
     .\Install-Zero.ps1
-    .\Install-Zero.ps1 -WithCoder -CreateDesktopShortcut -NonInteractive
+    .\Install-Zero.ps1 -CreateDesktopShortcut -NonInteractive
+    .\Install-Zero.ps1 -SkipCoder
 #>
 [CmdletBinding()]
 param(
     [switch]$WithCoder,
+    [switch]$SkipCoder,
     [switch]$SkipModels,
     [switch]$Rebuild,
     [switch]$CreateDesktopShortcut,
@@ -108,33 +111,24 @@ if ($needBuild) {
     Write-Host "  Release binary ready: $exePath" -ForegroundColor Green
 }
 
-# 4. Download Local GPU Runtime, CPU Voice Stack & Optional Coder 3B Model
-Write-Step "4/6" "Verifying local AI runtimes & models (idempotent)..."
+# 4. Download Local GPU Runtime, BOTH Qwen Models (1.5B Fast + 3B Coder) & CPU Voice Stack
+Write-Step "4/6" "Installing local Qwen models (1.5B Fast + 3B Coder), Vulkan runtime & CPU Voice (idempotent)..."
 if (-not $SkipModels) {
+    Write-Host "  -> Fast Brain  : Qwen2.5-1.5B-Instruct (Q4_K_M, ~1.12 GB) + Vulkan llama.cpp" -ForegroundColor Cyan
     & $exePath setup
     if ($LASTEXITCODE -ne 0) { throw "zero setup failed." }
 
+    if (-not $SkipCoder) {
+        Write-Host "  -> Coder Brain : Qwen2.5-Coder-3B-Instruct (Q4_K_M, ~1.93 GB)" -ForegroundColor Cyan
+        & $exePath setup-coder
+        if ($LASTEXITCODE -ne 0) { throw "zero setup-coder failed." }
+    } else {
+        Write-Host "  Skipped Qwen2.5-Coder-3B (-SkipCoder). Run `.\target\release\zero.exe setup-coder` anytime later." -ForegroundColor DarkGray
+    }
+
+    Write-Host "  -> CPU Voice   : Whisper STT + Piper Neural TTS (0 MB VRAM)" -ForegroundColor Cyan
     & $exePath setup-voice
     if ($LASTEXITCODE -ne 0) { throw "zero setup-voice failed." }
-
-    $coderModel = Join-Path $Root "models\qwen2.5-coder-3b-instruct-q4_k_m.gguf"
-    if (-not (Test-Path $coderModel)) {
-        $installCoder = $WithCoder.IsPresent
-        if (-not $installCoder -and -not $NonInteractive) {
-            $ans = Read-Host "  Download Qwen2.5-Coder-3B (~1.95 GB) for VRAM Hot-Swap Coder Mode? [Y/n]"
-            if ([string]::IsNullOrWhiteSpace($ans) -or $ans.Trim().ToLower().StartsWith("y")) {
-                $installCoder = $true
-            }
-        }
-        if ($installCoder) {
-            & $exePath setup-coder
-            if ($LASTEXITCODE -ne 0) { throw "zero setup-coder failed." }
-        } else {
-            Write-Host "  Skipped Coder 3B (run `.\target\release\zero.exe setup-coder` anytime later)." -ForegroundColor DarkGray
-        }
-    } else {
-        Write-Host "  Coder 3B model already present: $coderModel" -ForegroundColor Green
-    }
 } else {
     Write-Host "  Skipping model downloads (-SkipModels)." -ForegroundColor DarkYellow
 }

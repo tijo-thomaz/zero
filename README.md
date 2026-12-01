@@ -44,15 +44,16 @@ Every core capability in Zero is anchored by a numbered specification in `specs/
    ```powershell
    .\Install-Zero.ps1
    ```
-   Or unattended full install with Coder 3B + Desktop Shortcut:
+   Or unattended full install (downloads both Qwen models + CPU voice + Desktop shortcut):
    ```powershell
-   .\Install-Zero.ps1 -WithCoder -CreateDesktopShortcut -NonInteractive
+   .\Install-Zero.ps1 -CreateDesktopShortcut -NonInteractive
    ```
+   *(Pass `-SkipCoder` if you only want the 1.5B Fast model and want to skip the ~1.93 GB Coder 3B download.)*
 2. The installer automatically:
    - Detects your GPU/VRAM, VS Code CLI, and optional Claude Scout
    - Creates `zero.toml` from `zero.example.toml` (preserving any existing config)
    - Builds `target\release\zero.exe`
-   - Downloads the Vulkan GPU runtime + `Qwen2.5-1.5B` + CPU Whisper/Piper voice stack + optional `Qwen2.5-Coder-3B`
+   - Automatically downloads the Vulkan GPU runtime + **both local Qwen models** (`Qwen2.5-1.5B-Instruct` Fast Brain + `Qwen2.5-Coder-3B-Instruct` Coder Brain) + the 0-VRAM CPU Whisper/Piper voice stack
    - Runs the **33-check EDD health suite** (`zero.exe eval`)
    - Creates a **Desktop shortcut (`Zero AI`)**
 
