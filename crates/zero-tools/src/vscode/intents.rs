@@ -292,7 +292,11 @@ fn parse_code_draft_intent(trimmed: &str, lower: &str) -> Option<VscodeIntent> {
 }
 
 pub(crate) fn infer_code_extension(lower: &str) -> &'static str {
-    if lower.contains("rust") {
+    if lower.contains("react") || lower.contains("tsx") {
+        "tsx"
+    } else if lower.contains("jsx") {
+        "jsx"
+    } else if lower.contains("rust") {
         "rs"
     } else if lower.contains("typescript") {
         "ts"

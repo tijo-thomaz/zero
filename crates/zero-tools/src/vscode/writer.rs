@@ -80,21 +80,23 @@ pub fn write_code_file_and_open(
 
     std::fs::write(path, content)?;
     let lines = content.lines().count();
+    let short_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("file");
 
     if open_vs {
         if let Some(bak) = backup_path {
             let _ = open_diff_in_vscode(&bak, path, allow_os);
             return Ok(format!(
-                "Updated {} ({lines} lines) and opened diff in VS Code.",
-                path.display()
+                "Updated {short_name} ({lines} lines) and opened diff in VS Code."
             ));
         }
         let _ = open_in_vscode(path, Some(1), allow_os);
         return Ok(format!(
-            "Created {} ({lines} lines) and opened in VS Code.",
-            path.display()
+            "Created {short_name} ({lines} lines) and opened in VS Code."
         ));
     }
 
-    Ok(format!("Wrote {} ({lines} lines).", path.display()))
+    Ok(format!("Wrote {short_name} ({lines} lines)."))
 }
