@@ -12,7 +12,23 @@ A lightweight, **$0/month**, Rust-native personal AI voice assistant, VS Code en
 | **Coder Brain (Hot-Swap)** | `Qwen2.5-Coder-3B-Instruct` (Q4_K_M, Vulkan) | `+2,009 MiB` (`1,070 MiB` free) | `698 ms` TTFT · `46.5 tok/s` | **$0** |
 | **Voice Stack (STT + TTS + DSP)** | CPU `whisper.cpp` + Warm `Piper` + Rust DSP | **`+0 MiB`** | `152 ms`/sentence TTS | **$0** |
 | **Stealth Flux Orb HUD** | Native `wgpu` 24 (Vulkan) + Windows Tray | `~45 MiB` | 60 FPS transparent click-through | **$0** |
-| **EDD Verification Suite** | Automated offline scorecard (`zero eval`) | `0 MiB` | **32 / 32 passed (100%)** in `0.05s` | **$0** |
+| **EDD Verification Suite** | Automated offline scorecard (`zero eval`) | `0 MiB` | **33 / 33 passed (100%)** in `0.09s` | **$0** |
+| **Architecture Hygiene** | Modular 8-crate Rust workspace (`74 .rs` files) | `0 MiB` | **Strict `≤ 400` LOC/file** (enforced by EDD #33) | **$0** |
+
+---
+
+## Spec-Driven × Evaluation-Driven Architecture (`specs/` ↔ `zero-eval`)
+
+Every core capability in Zero is anchored by a numbered specification in `specs/` and gated automatically by deterministic checks in `crates/zero-eval/` (`cargo test --offline`):
+
+| Spec | Subsystem | Enforced EDD Gates |
+|---|---|---|
+| [`SPEC-001`](specs/SPEC-001-dual-brain-vram.md) | Dual-Brain Local GPU Engine & VRAM Hot-Swap | `gtx1650_vram_guardrail`, `operator_ttft_and_tps`, `coder_mode_voice_triggers`, `vram_profile_resolution` |
+| [`SPEC-002`](specs/SPEC-002-zero-vram-voice.md) | Zero-VRAM CPU Voice Stack (Wake, VAD, STT, Prime DSP, Barge-In) | `wake_word_detection`, `sentence_chunker_markdown`, `adaptive_vad_signal`, `prime_dsp_and_flux_chimes`, `wav_agc_and_noise_gate`, live voice round-trip |
+| [`SPEC-003`](specs/SPEC-003-stealth-flux-orb.md) | Floating GPU Stealth Flux Orb & System Tray HUD | `orb_wgsl_and_state_bridge`, `procedural_tray_icon` |
+| [`SPEC-004`](specs/SPEC-004-memory-and-scout.md) | Lifelong SQLite FTS5 RAG Memory & Lean Claude Scout | `rag_fts5_retrieval`, `tasks_crm_and_briefing`, `infinite_episodic_archival`, `lean_memory_sync_scout`, `claude_to_local_memory_upgrade` |
+| [`SPEC-005`](specs/SPEC-005-os-and-code-safety.md) | Tiered Trust Guardrails, Terminal Safety & Code Engineering | `tiered_trust_guardrails`, `three_tier_safety_classifier`, `smart_split_pc_and_word`, `code_write_safety_and_diff_backup`, `system_path_guard_and_vimdiff`, `zero_space_project_and_browser`, `iterative_active_file_editing` |
+| [`SPEC-006`](specs/SPEC-006-architecture-hygiene.md) | Modular Architecture Hygiene (`≤ 400` LOC/file) | `repo_max_400_loc` (**Check #33** — audits all `74` crate `.rs` files on every test run) |
 
 ---
 
@@ -37,7 +53,7 @@ A lightweight, **$0/month**, Rust-native personal AI voice assistant, VS Code en
    - Creates `zero.toml` from `zero.example.toml` (preserving any existing config)
    - Builds `target\release\zero.exe`
    - Downloads the Vulkan GPU runtime + `Qwen2.5-1.5B` + CPU Whisper/Piper voice stack + optional `Qwen2.5-Coder-3B`
-   - Runs the **28-check EDD health suite** (`zero.exe eval`)
+   - Runs the **33-check EDD health suite** (`zero.exe eval`)
    - Creates a **Desktop shortcut (`Zero AI`)**
 
 ### Launch
